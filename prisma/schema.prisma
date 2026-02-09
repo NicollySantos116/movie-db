@@ -12,8 +12,8 @@ model Movie {
     description String
     duration    Int?
     genre       String?
-    rating      Decimal @db.Decimal (10,2)
-    available   Boolean @default(true)
+    rating      Decimal  @db.Decimal(10, 2)
+    available   Boolean  @default(true)
     createdAt   DateTime @default(now())
 
     @@map("movie")

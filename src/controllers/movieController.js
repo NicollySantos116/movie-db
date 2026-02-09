@@ -1,3 +1,4 @@
+import { PrismaClientUnknownRequestError } from '@prisma/client/runtime/client';
 import * as model from '../models/movieModel.js';
 
 export const getAll = async (req, res) => {
@@ -47,6 +48,7 @@ export const create = async (req, res) => {
         res.status(500).json({ error: 'Internal server error while saving the record.' });
     }
 };
+
 
 export const getById = async (req, res) => {
     try {
