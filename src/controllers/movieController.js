@@ -1,4 +1,3 @@
-import { PrismaClientUnknownRequestError } from '@prisma/client/runtime/client';
 import * as model from '../models/movieModel.js';
 
 export const getAll = async (req, res) => {
@@ -6,14 +5,12 @@ export const getAll = async (req, res) => {
         const movies = await model.findAll(req.query);
 
         if (!movies || movies.length === 0) {
-            return res.status(200).json({
-                message: 'No records found.',
-            });
+            return res.json(movies);
         }
         res.json(movies);
     } catch (error) {
-        console.error('Error while fetching:', error);
-        res.status(500).json({ error: 'Error while fetching records.' });
+        console.error('Erro ao buscar:', error);
+        res.status(500).json({ error: 'Erro interno do servidor' });
     }
 };
 
@@ -21,51 +18,57 @@ export const create = async (req, res) => {
     try {
         if (!req.body || Object.keys(req.body).length === 0) {
             return res.status(400).json({
-                error: 'Empty request body. Please send data following the example!',
+                error: ' Erro de validação!',
             });
         }
 
-        const { title, duration, genre, description, rating } = req.body;
+        const { title, description, duration, genre, rating, available } = req.body;
 
-        if (!title) return res.status(400).json({ error: 'The title is required!' });
-        if (!duration) return res.status(400).json({ error: 'The duration is required!' });
-        if (!genre) return res.status(400).json({ error: 'The genre is required!' });
+        if (!title) return res.status(400).json({ error: 'O titulo  (title) é obrigatório!' });
+        if (!description)
+            return res.status(400).json({ error: 'A description (description) é obrigatório!' });
+        if (!duration)
+            return res.status(400).json({ error: 'A duration (duration) é obrigatório!' });
+        if (!genre) return res.status(400).json({ error: 'A genre (genre) é obrigatório!' });
+        if (!rating) return res.status(400).json({ error: 'A rating (rating) é obrigatório!' });
+        if (available === undefined)
+            return res.status(400).json({ error: 'A available (available) é obrigatório!' });
 
         const data = await model.create({
             title,
             description,
             duration: parseInt(duration),
             genre,
-            rating,
+            rating: parseFloat(rating),
+            available,
         });
 
         res.status(201).json({
-            message: 'Record created successfully!',
+            message: 'Recurso criado',
             data,
         });
     } catch (error) {
-        console.error('Error while creating:', error);
-        res.status(500).json({ error: 'Internal server error while saving the record.' });
+        console.error('Erro ao criar:', error);
+        res.status(500).json({ error: ' Erro interno do servidor' });
     }
 };
-
 
 export const getById = async (req, res) => {
     try {
         const { id } = req.params;
 
         if (isNaN(id)) {
-            return res.status(400).json({ error: 'The provided ID is not a valid number.' });
+            return res.status(400).json({ error: 'O ID enviado não é um número válido.' });
         }
 
         const data = await model.findById(id);
         if (!data) {
-            return res.status(404).json({ error: 'Record not found.' });
+            return res.status(404).json({ error: ' Recurso não encontrado' });
         }
         res.json({ data });
     } catch (error) {
-        console.error('Error while fetching:', error);
-        res.status(500).json({ error: 'Error while fetching record.' });
+        console.error('Erro ao buscar:', error);
+        res.status(500).json({ error: 'Erro interno do servidor' });
     }
 };
 
@@ -75,25 +78,25 @@ export const update = async (req, res) => {
 
         if (!req.body || Object.keys(req.body).length === 0) {
             return res.status(400).json({
-                error: 'Empty request body. Please send data following the example!',
+                error: 'Erro de validação',
             });
         }
 
-        if (isNaN(id)) return res.status(400).json({ error: 'Invalid ID.' });
+        if (isNaN(id)) return res.status(400).json({ error: 'ID inválido.' });
 
         const exists = await model.findById(id);
         if (!exists) {
-            return res.status(404).json({ error: 'Record not found for update.' });
+            return res.status(404).json({ error: 'Registro não encontrado para atualizar.' });
         }
 
         const data = await model.update(id, req.body);
         res.json({
-            message: `The record "${data.title}" was updated successfully!`,
+            message: `O registro "${data.title}" foi atualizado com sucesso!`,
             data,
         });
     } catch (error) {
-        console.error('Error while updating:', error);
-        res.status(500).json({ error: 'Error while updating record.' });
+        console.error('Erro ao atualizar:', error);
+        res.status(500).json({ error: 'Erro ao atualizar registro' });
     }
 };
 
@@ -101,20 +104,20 @@ export const remove = async (req, res) => {
     try {
         const { id } = req.params;
 
-        if (isNaN(id)) return res.status(400).json({ error: 'Invalid ID.' });
+        if (isNaN(id)) return res.status(400).json({ error: 'ID inválido.' });
 
         const exists = await model.findById(id);
         if (!exists) {
-            return res.status(404).json({ error: 'Record not found for deletion.' });
+            return res.status(404).json({ error: 'Registro não encontrado para deletar.' });
         }
 
         await model.remove(id);
         res.json({
-            message: `The record "${exists.title}" was deleted successfully!`,
-            deleted: exists,
+            message: `O registro "${exists.title}" foi deletado com sucesso!`,
+            deletado: exists,
         });
     } catch (error) {
-        console.error('Error while deleting:', error);
-        res.status(500).json({ error: 'Error while deleting record.' });
+        console.error('Erro ao deletar:', error);
+        res.status(500).json({ error: 'Erro ao deletar registro' });
     }
 };
